@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BridgePoint AI – Property Intelligence System</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS (Excel parsing) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Chart.js (analytics) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Tailwind custom config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'bp-bg':      '#0B0B0C',
+            'bp-surface': '#111113',
+            'bp-card':    '#16161A',
+            'bp-border':  '#1E1E24',
+            'bp-blue':    '#3B82F6',
+            'bp-green':   '#22C55E',
+            'bp-gold':    '#FACC15',
+            'bp-red':     '#EF4444',
+            'bp-muted':   '#6B7280',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'fade-in':    'fadeIn 0.6s ease forwards',
+            'slide-up':   'slideUp 0.5s ease forwards',
+            'glow-pulse': 'glowPulse 3s ease-in-out infinite',
+            'shimmer':    'shimmer 2s linear infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-bp-bg text-white font-sans antialiased min-h-screen overflow-x-hidden">
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+        <div class="bp-logo-mark">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="8" fill="#3B82F6" fill-opacity="0.15"/>
+            <path d="M8 18L18 8L28 18L18 28L8 18Z" stroke="#3B82F6" stroke-width="1.5" fill="none"/>
+            <path d="M13 18L18 13L23 18L18 23L13 18Z" fill="#3B82F6"/>
+            <circle cx="18" cy="18" r="2" fill="#FACC15"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-white font-bold text-lg tracking-tight">BridgePoint AI</span>
+          <span class="text-bp-muted text-xs block leading-none">Property Intelligence</span>
+        </div>
+      </div>
+
+      <!-- Nav links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#dashboard" class="nav-link text-sm text-bp-muted hover:text-white transition-colors">Dashboard</a>
+        <a href="#upload"    class="nav-link text-sm text-bp-muted hover:text-white transition-colors">Import Data</a>
+        <a href="#table"     class="nav-link text-sm text-bp-muted hover:text-white transition-colors">Properties</a>
+        <a href="#analytics" class="nav-link text-sm text-bp-muted hover:text-white transition-colors">Analytics</a>
+      </div>
+
+      <!-- CTA button -->
+      <button onclick="document.getElementById('upload').scrollIntoView({behavior:'smooth'})"
+              class="hidden md:flex items-center gap-2 bg-bp-blue hover:bg-blue-500 text-white text-sm font-semibold px-5 py-2 rounded-lg transition-all duration-200 hover:shadow-[0_0_20px_rgba(59,130,246,0.4)]">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+        </svg>
+        Import Data
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO SECTION
+  ============================================================ -->
+  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <!-- Animated gradient background -->
+    <div class="hero-grid absolute inset-0 opacity-20"></div>
+    <div class="hero-glow-blue absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-10 blur-3xl"></div>
+    <div class="hero-glow-green absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full opacity-8 blur-3xl"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+      <!-- Badge -->
+      <div class="inline-flex items-center gap-2 bg-bp-surface border border-bp-border rounded-full px-4 py-2 mb-8 text-sm animate-fade-in">
+        <span class="w-2 h-2 rounded-full bg-bp-green animate-pulse inline-block"></span>
+        <span class="text-bp-muted">AI Infrastructure — Active</span>
+        <span class="text-bp-blue font-medium">v2.0</span>
+      </div>
+
+      <!-- Main headline -->
+      <h1 class="hero-headline text-5xl md:text-7xl font-black leading-none tracking-tight mb-6 animate-fade-in" style="animation-delay:0.1s">
+        <span class="text-white block">Property Intelligence</span>
+        <span class="gradient-text block">Infrastructure System</span>
+      </h1>
+
+      <!-- Sub-headline -->
+      <p class="text-bp-muted text-xl md:text-2xl font-light max-w-2xl mx-auto mb-4 animate-fade-in" style="animation-delay:0.2s">
+        We build bridges, not bricks.
+      </p>
+      <p class="text-gray-400 text-base md:text-lg max-w-3xl mx-auto mb-12 leading-relaxed animate-fade-in" style="animation-delay:0.3s">
+        Import county tax-delinquent lists, normalize chaotic data into structured intelligence,
+        score every deal automatically, and surface the highest-priority leads — all in one platform.
+      </p>
+
+      <!-- CTAs -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in" style="animation-delay:0.4s">
+        <button onclick="document.getElementById('upload').scrollIntoView({behavior:'smooth'})"
+                class="btn-primary group flex items-center gap-3 bg-bp-blue hover:bg-blue-500 text-white font-bold px-8 py-4 rounded-xl text-lg transition-all duration-200 hover:shadow-[0_0_30px_rgba(59,130,246,0.5)] w-full sm:w-auto justify-center">
+          <svg class="w-5 h-5 group-hover:translate-y-[-2px] transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          Import Tax List
+        </button>
+        <button onclick="loadSampleData()"
+                class="btn-secondary flex items-center gap-3 border border-bp-border hover:border-bp-blue text-gray-300 hover:text-white font-semibold px-8 py-4 rounded-xl text-lg transition-all duration-200 bg-bp-surface w-full sm:w-auto justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+          Load Sample Data
+        </button>
+      </div>
+
+      <!-- Trust signals -->
+      <div class="mt-16 flex flex-wrap items-center justify-center gap-8 text-bp-muted text-sm animate-fade-in" style="animation-delay:0.5s">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-bp-green" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          Local-first, zero data upload
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-bp-green" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          AI deal scoring engine
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-bp-green" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          Works with any county format
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-bp-green" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          Export clean CSV instantly
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+      <span class="text-bp-muted text-xs">Scroll to explore</span>
+      <svg class="w-5 h-5 text-bp-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       UPLOAD SECTION
+  ============================================================ -->
+  <section id="upload" class="py-24 px-6 relative">
+    <div class="section-divider-top absolute top-0 left-0 right-0 h-px"></div>
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="section-badge">Data Import</span>
+        <h2 class="text-4xl font-black mt-4 mb-4">Import County Tax List</h2>
+        <p class="text-bp-muted text-lg">Drop any Excel or CSV file. Our engine auto-detects county formats and normalizes the data.</p>
+      </div>
+
+      <!-- Drop Zone -->
+      <div id="dropZone"
+           class="drop-zone relative border-2 border-dashed border-bp-border rounded-2xl p-16 text-center cursor-pointer transition-all duration-300 hover:border-bp-blue hover:bg-bp-surface group"
+           onclick="document.getElementById('fileInput').click()"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)">
+
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileSelect(event)" />
+
+        <!-- Upload icon -->
+        <div class="w-20 h-20 rounded-2xl bg-bp-surface border border-bp-border flex items-center justify-center mx-auto mb-6 group-hover:border-bp-blue transition-colors">
+          <svg class="w-10 h-10 text-bp-muted group-hover:text-bp-blue transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+        </div>
+
+        <h3 class="text-xl font-bold text-white mb-2">Drop your county file here</h3>
+        <p class="text-bp-muted mb-6">or <span class="text-bp-blue font-medium">browse files</span> to import</p>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <span class="px-3 py-1 rounded-full bg-bp-card border border-bp-border text-xs text-bp-muted">.xlsx</span>
+          <span class="px-3 py-1 rounded-full bg-bp-card border border-bp-border text-xs text-bp-muted">.xls</span>
+          <span class="px-3 py-1 rounded-full bg-bp-card border border-bp-border text-xs text-bp-muted">.csv</span>
+        </div>
+
+        <!-- Progress overlay (hidden by default) -->
+        <div id="uploadProgress" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-bp-bg bg-opacity-90 rounded-2xl">
+          <div class="w-12 h-12 rounded-full border-2 border-bp-blue border-t-transparent animate-spin mb-4"></div>
+          <p class="text-white font-semibold" id="progressText">Parsing file...</p>
+          <p class="text-bp-muted text-sm mt-1" id="progressSub">Detecting column mappings</p>
+        </div>
+      </div>
+
+      <!-- Parse result / column mapping preview -->
+      <div id="parsePreview" class="hidden mt-8 bp-card rounded-2xl p-6 border border-bp-border">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="text-lg font-bold text-white">Column Mapping Preview</h3>
+            <p class="text-bp-muted text-sm mt-1" id="parseStats">0 rows detected</p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="cancelImport()" class="px-4 py-2 rounded-lg border border-bp-border text-bp-muted hover:text-white text-sm transition-colors">Cancel</button>
+            <button onclick="confirmImport()" class="px-4 py-2 rounded-lg bg-bp-blue hover:bg-blue-500 text-white text-sm font-semibold transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Confirm Import
+            </button>
+          </div>
+        </div>
+        <div id="columnMappings" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Import success -->
+      <div id="importSuccess" class="hidden mt-8 bp-card rounded-2xl p-6 border border-bp-green border-opacity-40 bg-bp-green bg-opacity-5">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-bp-green bg-opacity-20 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-bp-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-white font-bold" id="importSuccessTitle">Import Complete</h3>
+            <p class="text-bp-muted text-sm" id="importSuccessMsg">Data stored and ready for analysis</p>
+          </div>
+          <button onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})"
+                  class="ml-auto px-4 py-2 rounded-lg bg-bp-green bg-opacity-20 hover:bg-opacity-30 text-bp-green text-sm font-semibold transition-colors flex-shrink-0">
+            View Dashboard →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       DASHBOARD SECTION
+  ============================================================ -->
+  <section id="dashboard" class="py-24 px-6 relative">
+    <div class="section-divider-top absolute top-0 left-0 right-0 h-px"></div>
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-4">
+        <div>
+          <span class="section-badge">Intelligence Dashboard</span>
+          <h2 class="text-4xl font-black mt-4">Deal Intelligence Overview</h2>
+          <p class="text-bp-muted text-lg mt-2">Real-time analysis of your imported dataset</p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="exportToCSV()"
+                  class="flex items-center gap-2 px-5 py-2.5 rounded-lg border border-bp-border hover:border-bp-green text-gray-300 hover:text-bp-green text-sm font-medium transition-all duration-200 bg-bp-surface">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Export CSV
+          </button>
+          <button onclick="clearAllData()"
+                  class="flex items-center gap-2 px-5 py-2.5 rounded-lg border border-bp-border hover:border-bp-red text-gray-300 hover:text-bp-red text-sm font-medium transition-all duration-200 bg-bp-surface">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Clear Data
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-12">
+        <!-- Total Properties -->
+        <div class="stat-card bp-card rounded-2xl p-6 border border-bp-border relative overflow-hidden group hover:border-bp-blue transition-all duration-300">
+          <div class="card-glow-blue absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-lg bg-blue-500 bg-opacity-20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-bp-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+              </div>
+              <span class="text-xs text-bp-muted">TOTAL PROPERTIES</span>
+            </div>
+            <div class="text-4xl font-black text-white mb-1" id="statTotal">—</div>
+            <div class="text-bp-muted text-sm" id="statTotalSub">Import a file to begin</div>
+          </div>
+        </div>
+
+        <!-- Total Delinquent -->
+        <div class="stat-card bp-card rounded-2xl p-6 border border-bp-border relative overflow-hidden group hover:border-bp-red transition-all duration-300">
+          <div class="card-glow-red absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-lg bg-red-500 bg-opacity-20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-bp-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <span class="text-xs text-bp-muted">TOTAL DELINQUENT</span>
+            </div>
+            <div class="text-4xl font-black text-white mb-1" id="statDelinquent">—</div>
+            <div class="text-bp-muted text-sm" id="statDelinquentSub">Across all properties</div>
+          </div>
+        </div>
+
+        <!-- Avg Years Delinquent -->
+        <div class="stat-card bp-card rounded-2xl p-6 border border-bp-border relative overflow-hidden group hover:border-bp-gold transition-all duration-300">
+          <div class="card-glow-gold absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-lg bg-yellow-500 bg-opacity-20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-bp-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <span class="text-xs text-bp-muted">AVG YEARS DELINQUENT</span>
+            </div>
+            <div class="text-4xl font-black text-white mb-1" id="statAvgYears">—</div>
+            <div class="text-bp-muted text-sm" id="statAvgYearsSub">Average hold period</div>
+          </div>
+        </div>
+
+        <!-- High Priority Leads -->
+        <div class="stat-card bp-card rounded-2xl p-6 border border-bp-border relative overflow-hidden group hover:border-bp-green transition-all duration-300">
+          <div class="card-glow-green absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-10 h-10 rounded-lg bg-green-500 bg-opacity-20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-bp-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+              <span class="text-xs text-bp-muted">HIGH PRIORITY LEADS</span>
+            </div>
+            <div class="text-4xl font-black text-white mb-1" id="statHighPriority">—</div>
+            <div class="text-bp-muted text-sm" id="statHighPrioritySub">Score ≥ 70 threshold</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div id="emptyDashboard" class="text-center py-20">
+        <div class="w-20 h-20 rounded-2xl bg-bp-surface border border-bp-border flex items-center justify-center mx-auto mb-6">
+          <svg class="w-10 h-10 text-bp-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+        </div>
+        <p class="text-bp-muted text-lg">No data loaded yet.</p>
+        <p class="text-bp-muted text-sm mt-1">Import a county tax-delinquent file or load sample data to see intelligence.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PROPERTY TABLE SECTION
+  ============================================================ -->
+  <section id="table" class="py-24 px-6 relative">
+    <div class="section-divider-top absolute top-0 left-0 right-0 h-px"></div>
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-8 gap-4">
+        <div>
+          <span class="section-badge">Property Database</span>
+          <h2 class="text-4xl font-black mt-4">All Properties</h2>
+        </div>
+      </div>
+
+      <!-- Table Controls -->
+      <div id="tableControls" class="hidden mb-6">
+        <div class="flex flex-col lg:flex-row gap-4">
+          <!-- Search -->
+          <div class="relative flex-1">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bp-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search owner, address, parcel..."
+                   class="w-full bg-bp-surface border border-bp-border rounded-xl pl-11 pr-4 py-3 text-white placeholder-bp-muted text-sm focus:outline-none focus:border-bp-blue transition-colors"
+                   oninput="applyFilters()" />
+          </div>
+
+          <!-- Property Type Filter -->
+          <select id="typeFilter" onchange="applyFilters()"
+                  class="bg-bp-surface border border-bp-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-bp-blue transition-colors min-w-[180px]">
+            <option value="">All Property Types</option>
+            <optgroup label="── Real Estate ──">
+              <option value="residential">Residential</option>
+              <option value="homestead">Homestead</option>
+              <option value="multi-family">Multi-Family</option>
+              <option value="commercial">Commercial</option>
+              <option value="industrial">Industrial</option>
+              <option value="mobile home">Mobile Home</option>
+              <option value="agricultural">Agricultural</option>
+            </optgroup>
+            <optgroup label="── Land / Vacant ──">
+              <option value="land">All Land / Vacant</option>
+              <option value="land – residential">Land – Residential</option>
+              <option value="land – commercial">Land – Commercial</option>
+              <option value="land – acreage">Land – Acreage</option>
+            </optgroup>
+            <optgroup label="── Exclude ──">
+              <option value="mineral">Mineral Interest</option>
+              <option value="personal property">Personal Property</option>
+              <option value="exempt">Exempt</option>
+            </optgroup>
+          </select>
+
+          <!-- Priority Filter -->
+          <select id="priorityFilter" onchange="applyFilters()"
+                  class="bg-bp-surface border border-bp-border rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-bp-blue transition-colors min-w-[160px]">
+            <option value="">All Priorities</option>
+            <option value="high">High Priority (≥70)</option>
+            <option value="medium">Medium (40–69)</option>
+            <option value="low">Low (&lt;40)</option>
+          </select>
+
+          <!-- Min delinquent filter -->
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-bp-muted text-sm">$</span>
+            <input type="number" id="minDelinquent" placeholder="Min delinquent"
+                   class="bg-bp-surface border border-bp-border rounded-xl pl-8 pr-4 py-3 text-white placeholder-bp-muted text-sm focus:outline-none focus:border-bp-blue transition-colors w-40"
+                   oninput="applyFilters()" />
+          </div>
+        </div>
+
+        <!-- Filter summary -->
+        <div class="mt-3 flex items-center gap-3">
+          <span class="text-bp-muted text-sm" id="filterSummary">Showing all properties</span>
+          <button onclick="clearFilters()" class="text-bp-blue text-sm hover:underline hidden" id="clearFiltersBtn">Clear filters</button>
+        </div>
+      </div>
+
+      <!-- Property Table -->
+      <div id="propertyTable" class="hidden">
+        <div class="bp-card rounded-2xl border border-bp-border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-bp-border bg-bp-surface">
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('ownerName')">
+                    <div class="flex items-center gap-2">Owner <span class="sort-icon" data-col="ownerName">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('situsAddress')">
+                    <div class="flex items-center gap-2">Address <span class="sort-icon" data-col="situsAddress">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('parcelNumber')">
+                    <div class="flex items-center gap-2">Parcel # <span class="sort-icon" data-col="parcelNumber">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('assessedValue')">
+                    <div class="flex items-center gap-2">Assessed Value <span class="sort-icon" data-col="assessedValue">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('delinquentAmount')">
+                    <div class="flex items-center gap-2">Delinquent Amt <span class="sort-icon" data-col="delinquentAmount">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('yearsDelinquent')">
+                    <div class="flex items-center gap-2">Yrs Delinquent <span class="sort-icon" data-col="yearsDelinquent">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider whitespace-nowrap">Type</th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider cursor-pointer hover:text-white transition-colors whitespace-nowrap" onclick="sortTable('dealScore')">
+                    <div class="flex items-center gap-2">Deal Score <span class="sort-icon" data-col="dealScore">↕</span></div>
+                  </th>
+                  <th class="text-left px-5 py-4 text-bp-muted font-medium text-xs uppercase tracking-wider whitespace-nowrap">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="divide-y divide-bp-border">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="flex items-center justify-between px-5 py-4 border-t border-bp-border bg-bp-surface">
+            <span class="text-bp-muted text-sm" id="paginationInfo">Page 1 of 1</span>
+            <div class="flex gap-2">
+              <button onclick="prevPage()" id="prevBtn"
+                      class="px-4 py-2 rounded-lg border border-bp-border text-bp-muted hover:text-white hover:border-bp-blue text-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                ← Prev
+              </button>
+              <div id="pageNumbers" class="flex gap-1"></div>
+              <button onclick="nextPage()" id="nextBtn"
+                      class="px-4 py-2 rounded-lg border border-bp-border text-bp-muted hover:text-white hover:border-bp-blue text-sm transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                Next →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table empty state -->
+      <div id="tableEmpty" class="text-center py-20">
+        <p class="text-bp-muted">No properties loaded. Import a file above.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ANALYTICS SECTION
+  ============================================================ -->
+  <section id="analytics" class="py-24 px-6 relative">
+    <div class="section-divider-top absolute top-0 left-0 right-0 h-px"></div>
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="section-badge">AI Analytics Engine</span>
+        <h2 class="text-4xl font-black mt-4 mb-4">Deal Intelligence &amp; Analytics</h2>
+        <p class="text-bp-muted text-lg">Automated scoring and market insights derived from your dataset</p>
+      </div>
+
+      <div id="analyticsEmpty" class="text-center py-20">
+        <div class="w-20 h-20 rounded-2xl bg-bp-surface border border-bp-border flex items-center justify-center mx-auto mb-6">
+          <svg class="w-10 h-10 text-bp-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+          </svg>
+        </div>
+        <p class="text-bp-muted text-lg">No analytics available yet.</p>
+        <p class="text-bp-muted text-sm mt-1">Import data to generate charts and deal scoring.</p>
+      </div>
+
+      <div id="analyticsContent" class="hidden">
+        <!-- Charts grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <!-- Delinquency by Year chart -->
+          <div class="bp-card rounded-2xl border border-bp-border p-6">
+            <h3 class="text-lg font-bold text-white mb-1">Delinquency Distribution</h3>
+            <p class="text-bp-muted text-sm mb-6">Properties grouped by years of delinquency</p>
+            <div class="relative h-64">
+              <canvas id="delinquencyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Property Type chart -->
+          <div class="bp-card rounded-2xl border border-bp-border p-6">
+            <h3 class="text-lg font-bold text-white mb-1">Property Type Mix</h3>
+            <p class="text-bp-muted text-sm mb-6">Breakdown by property classification</p>
+            <div class="relative h-64">
+              <canvas id="propertyTypeChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Deal Score Distribution -->
+          <div class="bp-card rounded-2xl border border-bp-border p-6">
+            <h3 class="text-lg font-bold text-white mb-1">Deal Score Distribution</h3>
+            <p class="text-bp-muted text-sm mb-6">Score = weighted composite of delinquency, amount &amp; value</p>
+            <div class="relative h-64">
+              <canvas id="scoreDistributionChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Delinquent Amount Ranges -->
+          <div class="bp-card rounded-2xl border border-bp-border p-6">
+            <h3 class="text-lg font-bold text-white mb-1">Delinquent Amount Ranges</h3>
+            <p class="text-bp-muted text-sm mb-6">Distribution of outstanding tax amounts</p>
+            <div class="relative h-64">
+              <canvas id="amountRangesChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Leads Table -->
+        <div class="bp-card rounded-2xl border border-bp-border overflow-hidden">
+          <div class="p-6 border-b border-bp-border flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-white">Top 10 Priority Leads</h3>
+              <p class="text-bp-muted text-sm mt-1">Highest-scoring properties ranked by deal potential</p>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-bp-green bg-opacity-10 border border-bp-green border-opacity-30">
+              <span class="w-2 h-2 rounded-full bg-bp-green animate-pulse"></span>
+              <span class="text-bp-green text-xs font-medium">AI Scored</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-bp-border bg-bp-surface">
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Rank</th>
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Owner</th>
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Address</th>
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Deal Score</th>
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Delinquent Amt</th>
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Years</th>
+                  <th class="text-left px-5 py-3 text-bp-muted font-medium text-xs uppercase tracking-wider">Action</th>
+                </tr>
+              </thead>
+              <tbody id="topLeadsBody" class="divide-y divide-bp-border">
+                <!-- Injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="py-16 px-6 border-t border-bp-border">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="8" fill="#3B82F6" fill-opacity="0.15"/>
+            <path d="M8 18L18 8L28 18L18 28L8 18Z" stroke="#3B82F6" stroke-width="1.5" fill="none"/>
+            <path d="M13 18L18 13L23 18L18 23L13 18Z" fill="#3B82F6"/>
+            <circle cx="18" cy="18" r="2" fill="#FACC15"/>
+          </svg>
+          <div>
+            <span class="text-white font-bold">BridgePoint AI</span>
+            <span class="text-bp-muted text-xs block">Property Intelligence System</span>
+          </div>
+        </div>
+        <p class="text-bp-muted text-sm text-center">We build bridges, not bricks. — All data processed locally. No uploads. No servers.</p>
+        <p class="text-bp-muted text-xs">© 2025 BridgePoint AI. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       PROPERTY DETAIL MODAL
+  ============================================================ -->
+  <div id="propertyModal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black bg-opacity-70 backdrop-blur-sm" onclick="closeModal()"></div>
+
+    <!-- Modal panel -->
+    <div class="relative z-10 flex items-center justify-center min-h-full p-4">
+      <div class="modal-panel bp-card rounded-2xl border border-bp-border w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        <!-- Modal header -->
+        <div class="flex items-start justify-between p-6 border-b border-bp-border">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="modalPriority" class="px-2 py-0.5 rounded-full text-xs font-semibold"></span>
+              <span class="text-bp-muted text-xs" id="modalParcel"></span>
+            </div>
+            <h2 class="text-xl font-bold text-white" id="modalOwner">Owner Name</h2>
+            <p class="text-bp-muted text-sm mt-1" id="modalAddress">Property Address</p>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg border border-bp-border flex items-center justify-center text-bp-muted hover:text-white hover:border-white transition-colors flex-shrink-0 ml-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal body -->
+        <div class="p-6 space-y-6">
+          <!-- Key metrics row -->
+          <div class="grid grid-cols-3 gap-4">
+            <div class="text-center p-4 bg-bp-surface rounded-xl border border-bp-border">
+              <div class="text-2xl font-black text-white" id="modalScore">—</div>
+              <div class="text-xs text-bp-muted mt-1">Deal Score</div>
+            </div>
+            <div class="text-center p-4 bg-bp-surface rounded-xl border border-bp-border">
+              <div class="text-2xl font-black text-bp-red" id="modalDelinquent">—</div>
+              <div class="text-xs text-bp-muted mt-1">Delinquent Amount</div>
+            </div>
+            <div class="text-center p-4 bg-bp-surface rounded-xl border border-bp-border">
+              <div class="text-2xl font-black text-bp-gold" id="modalYears">—</div>
+              <div class="text-xs text-bp-muted mt-1">Years Delinquent</div>
+            </div>
+          </div>
+
+          <!-- Property details -->
+          <div class="space-y-3">
+            <h3 class="text-white font-semibold text-sm uppercase tracking-wider">Property Details</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="modalDetails">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Legal / Texas-specific details (shown only if present) -->
+          <div id="modalExtras" class="space-y-3 hidden">
+            <h3 class="text-white font-semibold text-sm uppercase tracking-wider">Tax Record Details</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="modalExtrasGrid"></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a id="modalMapsLink" href="#" target="_blank"
+               class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-bp-blue bg-opacity-20 hover:bg-opacity-30 text-bp-blue text-sm font-medium transition-colors border border-bp-blue border-opacity-30 min-w-[140px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              View on Maps
+            </a>
+            <button onclick="exportSingleProperty()" id="modalExportBtn"
+                    class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-bp-green bg-opacity-20 hover:bg-opacity-30 text-bp-green text-sm font-medium transition-colors border border-bp-green border-opacity-30 min-w-[140px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              Export Record
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="database.js"></script>
+  <script src="parser.js"></script>
+  <script src="analytics.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

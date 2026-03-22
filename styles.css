@@ -1,0 +1,313 @@
+/* ============================================================
+   BridgePoint AI – Property Intelligence System
+   Custom Styles (layered on top of Tailwind CDN)
+   ============================================================ */
+
+/* ---------- CSS Custom Properties ---------- */
+:root {
+  --bp-bg:      #0B0B0C;
+  --bp-surface: #111113;
+  --bp-card:    #16161A;
+  --bp-border:  #1E1E24;
+  --bp-blue:    #3B82F6;
+  --bp-green:   #22C55E;
+  --bp-gold:    #FACC15;
+  --bp-red:     #EF4444;
+  --bp-muted:   #6B7280;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--bp-bg);
+  color: #F9FAFB;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bp-bg); }
+::-webkit-scrollbar-thumb { background: var(--bp-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+/* ---------- Keyframes ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%       { opacity: 0.7; transform: scale(1.05); }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position:  200% 0; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(59, 130, 246, 0.3); }
+  50%       { border-color: rgba(59, 130, 246, 0.7); }
+}
+
+/* ---------- Animations ---------- */
+.animate-fade-in  { animation: fadeIn  0.6s ease both; }
+.animate-slide-up { animation: slideUp 0.5s ease both; }
+.animate-pulse    { animation: pulse   2s ease-in-out infinite; }
+.animate-spin     { animation: spin    0.8s linear infinite; }
+.animate-bounce   {
+  animation: bounce 1.5s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) translateX(-50%); }
+  50%       { transform: translateY(-8px) translateX(-50%); }
+}
+
+/* ---------- Hero ---------- */
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.hero-glow-blue {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, transparent 70%);
+  animation: glowPulse 6s ease-in-out infinite;
+}
+
+.hero-glow-green {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.25) 0%, transparent 70%);
+  animation: glowPulse 8s ease-in-out infinite reverse;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--bp-blue) 0%, var(--bp-green) 50%, var(--bp-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ---------- Navbar ---------- */
+#navbar {
+  background: rgba(11, 11, 12, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s;
+}
+
+#navbar.scrolled {
+  border-bottom-color: var(--bp-border);
+}
+
+/* ---------- Section helpers ---------- */
+.section-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--bp-border);
+  background: var(--bp-surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bp-blue);
+}
+
+.section-divider-top {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(59, 130, 246, 0.2) 20%,
+    rgba(34, 197, 94, 0.2) 50%,
+    rgba(250, 204, 21, 0.15) 80%,
+    transparent 100%);
+}
+
+/* ---------- Cards ---------- */
+.bp-card {
+  background: var(--bp-card);
+}
+
+/* Card hover glow layers */
+.card-glow-blue  { background: radial-gradient(ellipse at center, rgba(59,130,246,0.06) 0%, transparent 70%); }
+.card-glow-green { background: radial-gradient(ellipse at center, rgba(34,197,94,0.06)  0%, transparent 70%); }
+.card-glow-gold  { background: radial-gradient(ellipse at center, rgba(250,204,21,0.06) 0%, transparent 70%); }
+.card-glow-red   { background: radial-gradient(ellipse at center, rgba(239,68,68,0.06)  0%, transparent 70%); }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ---------- Upload / Drop Zone ---------- */
+.drop-zone {
+  background: var(--bp-surface);
+  transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--bp-blue) !important;
+  background: rgba(59, 130, 246, 0.05) !important;
+  box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+}
+
+.drop-zone.drag-over .upload-icon { color: var(--bp-blue); }
+
+/* ---------- Table ---------- */
+table thead tr th { user-select: none; }
+
+tbody tr {
+  transition: background-color 0.15s;
+}
+
+tbody tr:hover {
+  background-color: rgba(59, 130, 246, 0.04);
+}
+
+/* Score badge colors */
+.score-high   { color: #22C55E; background: rgba(34,197,94,0.12);  border: 1px solid rgba(34,197,94,0.25);  }
+.score-medium { color: #FACC15; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.25); }
+.score-low    { color: #6B7280; background: rgba(107,114,128,0.1); border: 1px solid rgba(107,114,128,0.2); }
+
+.priority-high   { color: #22C55E; background: rgba(34,197,94,0.15);  }
+.priority-medium { color: #FACC15; background: rgba(250,204,21,0.15); }
+.priority-low    { color: #9CA3AF; background: rgba(156,163,175,0.1); }
+
+/* Sort icons */
+.sort-icon { font-style: normal; color: #374151; font-size: 0.7rem; }
+.sort-icon.asc  { color: var(--bp-blue); }
+.sort-icon.desc { color: var(--bp-blue); }
+
+/* ---------- Modal ---------- */
+#propertyModal {
+  transition: opacity 0.2s;
+}
+
+#propertyModal.open { display: flex; }
+
+.modal-panel {
+  animation: slideUp 0.25s ease both;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.05),
+    0 24px 80px rgba(0,0,0,0.6),
+    0 0 60px rgba(59,130,246,0.08);
+}
+
+/* ---------- Detail rows in modal ---------- */
+.detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  border-radius: 10px;
+}
+
+.detail-row .detail-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--bp-muted);
+}
+
+.detail-row .detail-value {
+  font-size: 0.875rem;
+  color: #F9FAFB;
+  font-weight: 500;
+}
+
+/* ---------- Column Mapping chips ---------- */
+.mapping-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bp-surface);
+  border: 1px solid var(--bp-border);
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.mapping-chip .mapped   { color: var(--bp-green); }
+.mapping-chip .unmapped { color: var(--bp-muted);  }
+
+/* ---------- Toast ---------- */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--bp-card);
+  border: 1px solid var(--bp-border);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  min-width: 260px;
+  max-width: 380px;
+  pointer-events: auto;
+  animation: slideUp 0.25s ease both;
+  font-size: 0.875rem;
+}
+
+.toast.success { border-color: rgba(34,197,94,0.4);  }
+.toast.error   { border-color: rgba(239,68,68,0.4);  }
+.toast.info    { border-color: rgba(59,130,246,0.4); }
+
+.toast-icon-success { color: var(--bp-green); }
+.toast-icon-error   { color: var(--bp-red);   }
+.toast-icon-info    { color: var(--bp-blue);  }
+
+/* ---------- Skeleton loading ---------- */
+.skeleton {
+  background: linear-gradient(90deg, var(--bp-surface) 25%, var(--bp-card) 50%, var(--bp-surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+  border-radius: 6px;
+}
+
+/* ---------- Chart.js overrides ---------- */
+canvas { max-width: 100%; }
+
+/* ---------- Scrollable table wrapper ---------- */
+.overflow-x-auto::-webkit-scrollbar { height: 4px; }
+
+/* ---------- Responsive Typography ---------- */
+@media (max-width: 640px) {
+  .hero-headline { font-size: 2.5rem !important; }
+  .section-title  { font-size: 2rem !important; }
+}
+
+/* ---------- Print styles ---------- */
+@media print {
+  nav, footer, #upload, #analytics, .btn-primary, .btn-secondary { display: none !important; }
+  body { background: white; color: black; }
+}
